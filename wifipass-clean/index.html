@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WIFIPASS</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#111111">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,255,0,0.25);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #555;
+        }
+
+        .output {
+            margin-top: 15px;
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            min-height: 24px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>WIFIPASS</h2>
+    <input type="text" id="inputName" placeholder="Enter wifi name">
+    <button id="transformBtn">Generate Password</button>
+
+    <div class="output" id="output"></div>
+
+    <button id="copyBtn" disabled>Copy Result</button>
+</div>
+
+<script>
+document.getElementById("transformBtn").addEventListener("click", transformName);
+document.getElementById("copyBtn").addEventListener("click", copyResult);
+
+function transformName() {
+    let inputName = document.getElementById("inputName").value.trim();
+    let prefix = "";
+
+    if (inputName === "") return;
+
+    if (inputName.startsWith("fh_")) {
+        prefix = "wlan";
+        inputName = inputName.slice(3);
+    }
+
+    const mapping = {
+        "0": "f", "f": "0",
+        "1": "e", "e": "1",
+        "2": "d", "d": "2",
+        "3": "c", "c": "3",
+        "4": "b", "b": "4",
+        "5": "a", "a": "5",
+        "6": "9", "9": "6",
+        "7": "8", "8": "7"
+    };
+
+    let result = "";
+    for (let char of inputName) {
+        result += mapping[char] || char;
+    }
+
+    let finalResult = prefix + result;
+
+    document.getElementById("output").innerText = finalResult;
+    document.getElementById("copyBtn").disabled = false;
+}
+
+function copyResult() {
+    let text = document.getElementById("output").innerText;
+    navigator.clipboard.writeText(text);
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
